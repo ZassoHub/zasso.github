@@ -1,0 +1,47 @@
+name: One-time WC transparent icon migration
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/migrate-wc-png.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wc-transparent-icon-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.repository == 'ZassoHub/zasso.github' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify bases and migrate both branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "b5779246787a26709e586a38aa6fb530c36ebdbe"
+          git fetch origin main snufking-ch
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/snufking-ch)" = "6659115f6d5fe987b8aff552686a48ba69610a9e"
+          legacy="$RUNNER_TEMP/wc-legacy"
+          git worktree add --detach "$legacy" origin/snufking-ch
+          python3 tools/migrate_wc_png.py main .
+          python3 tools/migrate_wc_png.py legacy "$legacy"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- snufking/wc/
+          git -C "$legacy" add -- municipal/ index.json Zassou-WC-Japan.zip Zassou-WC-Gunma.zip snufking.zip
+          test "$(git diff --cached --name-only | wc -l)" -eq 1734
+          test "$(git -C "$legacy" diff --cached --name-only | wc -l)" -eq 51
+          git diff --quiet
+          git -C "$legacy" diff --quiet
+          git commit -m "Use transparent screen-fixed WC PNG in all 1,734 municipality downloads"
+          git -C "$legacy" commit -m "Use the same WC PNG in nationwide and legacy archives"
+          main_commit="$(git rev-parse HEAD)"
+          legacy_commit="$(git -C "$legacy" rev-parse HEAD)"
+          git push --atomic origin "$main_commit:refs/heads/main" "$legacy_commit:refs/heads/snufking-ch"
+          printf 'main=%s\nsnufking-ch=%s\n' "$main_commit" "$legacy_commit"
