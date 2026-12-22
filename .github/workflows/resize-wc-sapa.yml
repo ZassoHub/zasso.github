@@ -1,0 +1,48 @@
+name: Enlarge all WC and SA-PA screen markers
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/resize-wc-sapa.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wc-sapa-resize
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.repository == 'ZassoHub/zasso.github' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install image dependency
+        run: python3 -m pip install Pillow
+      - name: Validate both immutable bases and resize markers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "ae67c23d19265e1f6de81944e66c2aa3a91e7275"
+          git fetch origin main snufking-ch
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/snufking-ch)" = "c410de0415d4a2ed029b17ec9e5ccfa064ba3c81"
+          legacy="$RUNNER_TEMP/wc-resize-legacy"
+          git worktree add --detach "$legacy" origin/snufking-ch
+          python3 tools/resize_wc_sapa.py . "$legacy"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- snufking/wc/ snufking/index.html
+          git -C "$legacy" add -- municipal/ index.json Zassou-WC-Japan.zip Zassou-WC-Gunma.zip snufking.zip
+          git diff --quiet
+          git -C "$legacy" diff --quiet
+          git diff --cached --stat
+          git -C "$legacy" diff --cached --stat
+          git commit -m "Set WC and SA/PA screen markers to 144dp"
+          git -C "$legacy" commit -m "Mirror nationwide 144dp WC and SA/PA markers"
+          main_commit="$(git rev-parse HEAD)"
+          legacy_commit="$(git -C "$legacy" rev-parse HEAD)"
+          git push --atomic origin "$main_commit:refs/heads/main" "$legacy_commit:refs/heads/snufking-ch"
+          printf 'main=%s\nlegacy=%s\n' "$main_commit" "$legacy_commit"
