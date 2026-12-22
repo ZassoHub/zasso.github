@@ -1,0 +1,55 @@
+name: Add SA and PA markers to WC feeds
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/add-sapa.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wc-sapa-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.repository == 'ZassoHub/zasso.github' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install image dependency
+        run: python3 -m pip install Pillow
+      - name: Validate bases and migrate both branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "81d737d985128423a7f969680cc7190d96d59cea"
+          git fetch origin main snufking-ch
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/snufking-ch)" = "37136af311ca4818fa2928fbed0b0c2735cbfaf3"
+          legacy="$RUNNER_TEMP/sapa-legacy"
+          git worktree add --detach "$legacy" origin/snufking-ch
+          main_old="$RUNNER_TEMP/sapa-main-old"
+          legacy_old="$RUNNER_TEMP/sapa-legacy-old"
+          git worktree add --detach "$main_old" HEAD^
+          git worktree add --detach "$legacy_old" origin/snufking-ch
+          gzip -dc tools/sapa-data.json.gz > "$RUNNER_TEMP/sapa-data.json"
+          python3 tools/add_sapa.py main . "$RUNNER_TEMP/sapa-data.json"
+          python3 tools/add_sapa.py legacy "$legacy" "$RUNNER_TEMP/sapa-data.json"
+          python3 tools/verify_sapa.py "$main_old" . "$legacy_old" "$legacy" "$RUNNER_TEMP/sapa-data.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- snufking/
+          git -C "$legacy" add -- municipal/ index.json Zassou-WC-Japan.zip Zassou-WC-Gunma.zip
+          git diff --quiet
+          git -C "$legacy" diff --quiet
+          git diff --cached --stat
+          git -C "$legacy" diff --cached --stat
+          git commit -m "Overlay verified OSM SA and PA markers on municipality WC feeds"
+          git -C "$legacy" commit -m "Mirror SA and PA markers in legacy municipality and nationwide ZIPs"
+          main_commit="$(git rev-parse HEAD)"
+          legacy_commit="$(git -C "$legacy" rev-parse HEAD)"
+          git push --atomic origin "$main_commit:refs/heads/main" "$legacy_commit:refs/heads/snufking-ch"
+          printf 'main=%s\nlegacy=%s\n' "$main_commit" "$legacy_commit"
