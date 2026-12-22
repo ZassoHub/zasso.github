@@ -7,7 +7,7 @@
 <nav id="nav"></nav><h1 id="title"></h1><p id="hint"></p>
 <input id="q" type="search" placeholder="市区町村・都道府県を検索" aria-label="地域を検索" hidden>
 <section id="list"></section><div role="status" id="msg"></div>
-<footer>データ基準日 2026年12月21日 · 表示素材更新 12月22日（透過PNG・対応版では画面サイズ固定と距離表示）<br> 利用時間や通行条件は現地でご確認ください。<br>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors（ODbL 1.0）</a><br>国土交通省「国土数値情報（行政区域データ）」2025年版を加工。境界外の3地点は最寄りの自治体に仮分類。</footer>
+<footer>データ基準日 2026年12月21日 · 表示素材更新 12月22日（透過PNG・対応版では画面サイズ固定と距離表示）<br> SA・PAは2026年12月21日のOSMデータから追加。施設位置の目印であり、距離は直線距離です。上下線・進入口・利用時間や通行条件は現地でご確認ください。<br>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors（ODbL 1.0）</a><br>国土交通省「国土数値情報（行政区域データ）」2025年版を加工。境界外の3地点は最寄りの自治体に仮分類。</footer>
 </main><script>
 const $=id=>document.getElementById(id),q=$('q'),list=$('list'),msg=$('msg');let data=[];
 function row(label,detail,url,fn){
@@ -16,9 +16,9 @@ function row(label,detail,url,fn){
  const i=document.createElement('i');i.textContent=fn?' ↓':' ›';a.append(i);
  if(url)a.href=url;if(fn)a.onclick=fn;list.append(a);return a
 }
-function city([code,name,n],prefix=''){
+function city([code,name,n,sapa=0],prefix=''){
  const file='Zassou-WC-'+code+'.zip',direct=code==='10203';
- const a=row(prefix+name,n+'地点 · ZIP',direct?'wc/10203.zip':null,async()=>{
+ const a=row(prefix+name,n+'地点'+(sapa?'（SA・PA '+sapa+'）':'')+' · ZIP',direct?'wc/10203.zip':null,async()=>{
  msg.textContent=name+'のZIPをダウンロードします';
  if(direct)return;
  try{a.disabled=true;const r=await fetch('wc/'+code+'.txt');if(!r.ok)throw Error();
@@ -29,12 +29,12 @@ function city([code,name,n],prefix=''){
 }
 function render(){
  const hash=location.hash.slice(1),p=data.find(([name,c])=>c[0][0].slice(0,2)===hash),home=!hash;
- $('nav').innerHTML=home?'':'<a href="#">トップ</a>　›　'+(p?'<a href="#wc">トイレ全国</a>　›　'+p[0]:'トイレ全国');
- $('title').textContent=home?'配信チャンネル':p?p[0]:'🚻 トイレ全国';
+ $('nav').innerHTML=home?'':'<a href="#">トップ</a>　›　'+(p?'<a href="#wc">トイレ・高速SA/PA全国</a>　›　'+p[0]:'トイレ・高速SA/PA全国');
+ $('title').textContent=home?'配信チャンネル':p?p[0]:'🚻 トイレ・高速SA/PA全国';
  $('hint').textContent=home?'地域を選んで、雑草AR用のデータを受け取れます。':'市区町村をタップすると、その地域だけのZIPを保存します。';
  q.hidden=home;q.placeholder=p?'この地域の市区町村を検索':'都道府県・市区町村を検索';
  list.replaceChildren();msg.textContent='';
- if(home){row('🚻 トイレ全国','47都道府県','#wc').classList.add('hero');return}
+ if(home){row('🚻 トイレ・高速SA/PA全国','47都道府県','#wc').classList.add('hero');return}
  const key=q.value.trim();
  for(const [name,c] of p?[p]:data){
  if(!p&&!key)row(name,c.length+'地域','#'+c[0][0].slice(0,2));
