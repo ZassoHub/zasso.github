@@ -3,17 +3,22 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6ef;color:#123c32;font:16px/1.55 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:28px 18px}header{display:flex;align-items:center;gap:10px;font-weight:800}header b{border-radius:14px;background:#104637;padding:8px 11px}header small{margin-left:auto;letter-spacing:.1em}h1{font-size:26px;margin:22px 0 6px}nav{margin:24px 0 12px;font-size:14px}a{color:#146443}p,footer{color:#47675d;font-size:14px}button,input,.row{font:inherit;color:inherit;border:0;width:100%;border-radius:15px;background:white;padding:16px;text-align:left}input{border:1px solid #abc7b8;margin:5px 0 15px}button,.row{cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:10px;margin-bottom:7px;box-shadow:0 1px 3px #123c3210;font-weight:700}button:hover,.row:hover{background:#dbf4db}.row small,button small{font-size:13px;font-weight:500;margin-left:auto;white-space:nowrap}i{font-style:normal;color:#14704f}footer{margin-top:36px;border-top:1px solid #ccdace;padding-top:16px;font-size:12px}.hero{background:#104637;color:white;padding:25px 17px;font-size:20px}.hero:hover{background:#17614b}.hero i{color:#b8fa9e}#msg{position:sticky;bottom:10px;background:#173f34;color:white;padding:12px;border-radius:12px}#msg:empty{display:none}
 .site-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;border-top:1px solid #ccdace;margin:18px 0 4px;padding-top:8px;font-size:13px}.site-links a{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-underline-offset:3px}.site-credit{text-align:center;letter-spacing:.04em}
+.sources{margin-top:16px}.sources h2{font-size:13px;color:#123c32;margin:0}.sources p{font-size:inherit;margin:6px 0;line-height:1.7}.sources a{text-underline-offset:2px}
 </style><main>
 <header><b>🌱</b> スナフキングCh <small>ZASSOU AR</small></header>
 <nav id="nav"></nav><h1 id="title"></h1><p id="hint"></p>
 <input id="q" type="search" placeholder="市区町村・都道府県を検索" aria-label="地域を検索" hidden>
 <section id="list"></section><div role="status" id="msg"></div>
-<footer>データ基準日 2026年12月21日 · 表示素材更新 12月22日（透過PNG・画面サイズ固定144dpと距離表示）<br> SA・PAは2026年12月21日のOSMデータから追加。施設位置の目印であり、距離は直線距離です。SA/PAのWC併記は確認済み施設のみ（トイレ入口を示すものではありません）。<br>トイレ併記の確認：<a href="https://www.jehdra.go.jp/torikumi/sapajyouhouteikyou.html">日本高速道路保有・債務返済機構 SA/PA施設情報</a>。上下線・進入口・利用時間や通行条件は現地でご確認ください。<br>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors（ODbL 1.0）</a><br>国土交通省「国土数値情報（行政区域データ）」2025年版を加工。境界外の3地点は最寄りの自治体に仮分類。
+<footer>データ基準日 2026年12月21日 · 表示素材更新 12月22日（透過PNG・画面サイズ固定144dpと距離表示）<br> SA・PAは2026年12月21日のOSMデータから追加。施設位置の目印であり、距離は直線距離です。SA/PAのWC併記は確認済み施設のみ（トイレ入口を示すものではありません）。<br>トイレ併記の確認：<a href="https://www.jehdra.go.jp/torikumi/sapajyouhouteikyou.html">日本高速道路保有・債務返済機構 SA/PA施設情報</a>。上下線・進入口・利用時間や通行条件は現地でご確認ください。<br><section class="sources" aria-labelledby="sources-title">
+  <h2 id="sources-title">配布データの出典と利用条件</h2>
+  <p>トイレ・SA／PAの位置データは © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> を加工したものです。配布する位置データベースには <a href="https://opendatacommons.org/licenses/odbl/1-0/" lang="en">ODbL 1.0</a> が適用されます。</p>
+  <p>市区町村の分類には、国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html">国土数値情報（行政区域データ）2025年版</a>」（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>）を加工して使用しています。境界外の3地点は最寄りの自治体に仮分類しています。</p>
+</section>
 <nav class="site-links" aria-label="雑草ARの関連資料">
   <a href="https://github.com/ZassoHub/zasso.github/blob/main/docs/zassou-world-ar-technical-disclosure.md"><span aria-hidden="true">📄</span>技術公開資料</a>
   <a href="https://zassohub.github.io/zassou-privacy/"><span aria-hidden="true">📜</span>プライバシーポリシー</a>
 </nav>
-<div class="site-credit">© ZassoHub</div>
+<div class="site-credit">サイト制作・運営 © ZassoHub</div>
 </footer>
 </main><script>
 const $=id=>document.getElementById(id),q=$('q'),list=$('list'),msg=$('msg');let data=[];
